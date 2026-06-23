@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Camp Marco Activities</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f7f6;
+    margin: 0;
+    padding: 20px;
+    color: #2c3e35;
+  }
+  h1 {
+    text-align: center;
+    color: #1f5e3c;
+    margin-bottom: 4px;
+  }
+  .subtitle {
+    text-align: center;
+    color: #5a6b62;
+    margin-bottom: 24px;
+  }
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .add-event-toggle {
+    display: block;
+    margin: 0 auto 24px auto;
+    background: #1f5e3c;
+    color: #fff;
+    font-size: 15px;
+    padding: 12px 22px;
+    border-radius: 8px;
+  }
+
+  .add-event-form {
+    background: #ffffff;
+    border: 1px solid #d8e3dc;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    display: none;
+  }
+  .add-event-form.open { display: block; }
+  .add-event-form h2 {
+    margin-top: 0;
+    font-size: 18px;
+    color: #1f5e3c;
+  }
+  .form-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .form-row > div {
+    flex: 1;
+    min-width: 150px;
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #3a4a40;
+  }
+  input[type="text"], input[type="date"], input[type="time"], textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #c7d6cd;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 60px;
+  }
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 9px 16px;
+    transition: opacity 0.15s ease;
+  }
+  button:hover { opacity: 0.85; }
+  .btn-primary { background: #1f5e3c; color: #fff; }
+  .btn-edit { background: #3b7dd8; color: #fff; }
+  .btn-remove { background: #c0392b; color: #fff; }
+  .btn-signup { background: #1f5e3c; color: #fff; }
+  .btn-comments { background: #8e44ad; color: #fff; }
+  .btn-cancel { background: #95a5a6; color: #fff; }
+
+  .event-card {
+    background: #fff;
+    border: 1px solid #d8e3dc;
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  }
+  .event-card.past {
+    background: #f3f3f2;
+    border-color: #e2e2df;
+  }
+  .event-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .event-title {
+    font-size: 19px;
+    font-weight: 700;
+    color: #1f5e3c;
+    margin: 0 0 4px 0;
+  }
+  .event-card.past .event-title,
+  .event-card.past .event-meta {
+    text-decoration: line-through;
+    color: #93958f;
+  }
+  .past-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #fff;
+    background: #95a5a6;
+    border-radius: 4px;
+    padding: 2px 7px;
+    margin-left: 8px;
+    text-decoration: none;
+    vertical-align: middle;
+  }
+  .event-meta {
+    font-size: 14px;
+    color: #5a6b62;
+    margin-bottom: 10px;
+  }
+  .event-details-box {
+    background: #f7faf8;
+    border: 1px solid #e0eae4;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 14px;
+    color: #324038;
+    white-space: pre-wrap;
+    margin-bottom: 12px;
+  }
+  .event-card.past .event-details-box {
+    background: #ececea;
+    border-color: #dddedb;
+  }
+  .details-label {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #6f8579;
+    margin-bottom: 4px;
+  }
+  .action-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .signup-section {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #e7eee9;
+  }
+  .signup-count {
+    font-size: 13px;
+    font-weight: 600;
+    color: #3a4a40;
+    margin-bottom: 8px;
+  }
+  .signup-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 10px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .signup-list li {
+    background: #eaf3ec;
+    border: 1px solid #cfe3d6;
+    border-radius: 16px;
+    padding: 5px 12px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .signup-list li button {
+    background: none;
+    color: #c0392b;
+    font-size: 12px;
+    padding: 0;
+    font-weight: 700;
+  }
+  .empty-state {
+    text-align: center;
+    color: #8a988f;
+    padding: 30px;
+    font-style: italic;
+  }
+  .status-msg {
+    text-align: center;
+    font-size: 13px;
+    color: #6f8579;
+    margin-bottom: 10px;
+    min-height: 18px;
+  }
+  .edit-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .edit-grid > div { flex: 1; min-width: 140px; }
+</style>
+</head>
+<body>
+
+<h1>Camp Marco Activities</h1>
+<p class="subtitle">Sign up for activities and view event details below</p>
+
+<div class="container">
+
+  <div class="status-msg" id="statusMsg"></div>
+
+  <button class="add-event-toggle" id="addEventToggleBtn" onclick="toggleAddForm()">+ Add New Event</button>
+
+  <div class="add-event-form" id="addEventForm">
+    <h2>Add New Event</h2>
+    <div class="form-row">
+      <div>
+        <label>Event Name</label>
+        <input type="text" id="newEventName" placeholder="e.g. Lake Day Swim">
+      </div>
+      <div>
+        <label>Date</label>
+        <input type="date" id="newEventDate">
+      </div>
+      <div>
+        <label>Time</label>
+        <input type="time" id="newEventTime">
+      </div>
+    </div>
+    <div class="form-row">
+      <div style="flex: 1 1 100%;">
+        <label>Event Details</label>
+        <textarea id="newEventDetails" placeholder="Describe the event: what to bring, where to meet, anything campers should know..."></textarea>
+      </div>
+    </div>
+    <div class="action-buttons">
+      <button class="btn-primary" onclick="addEvent()">Add Event</button>
+      <button class="btn-cancel" onclick="toggleAddForm(false)">Cancel</button>
+    </div>
+  </div>
+
+  <div id="eventsContainer">
+    <div class="empty-state">Loading events...</div>
+  </div>
+
+</div>
+
+<script>
+  // ====== JSONBin configuration ======
+  const BIN_ID = '6a3af539da38895dfef3fe7e';
+  const API_KEY = '$2a$10$3dLLph5YlJpi7xaY2OQUVu7CyM185xR2RO0aO4C9i5vRA9zpykoXW';
+  const BASE_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+
+  // fullData holds EVERYTHING in the bin (events AND comments).
+  // We must never overwrite fullData.comments when saving from this page.
+  let fullData = { events: [], comments: {} };
+  let editingEventId = null;
+
+  function setStatus(msg, isError) {
+    const el = document.getElementById('statusMsg');
+    el.textContent = msg;
+    el.style.color = isError ? '#c0392b' : '#6f8579';
+    if (msg) {
+      setTimeout(() => { if (el.textContent === msg) el.textContent = ''; }, 3000);
+    }
+  }
+
+  function generateId() {
+    return Date.now().toString(36) + Math.random().toString(36).substring(2, 8);
+  }
+
+  function toggleAddForm(forceState) {
+    const form = document.getElementById('addEventForm');
+    const btn = document.getElementById('addEventToggleBtn');
+    const shouldOpen = typeof forceState === 'boolean' ? forceState : !form.classList.contains('open');
+    if (shouldOpen) {
+      form.classList.add('open');
+      btn.style.display = 'none';
+    } else {
+      form.classList.remove('open');
+      btn.style.display = 'block';
+      document.getElementById('newEventName').value = '';
+      document.getElementById('newEventDate').value = '';
+      document.getElementById('newEventTime').value = '';
+      document.getElementById('newEventDetails').value = '';
+    }
+  }
+
+  async function loadEvents() {
+    try {
+      const res = await fetch(`${BASE_URL}/latest`, {
+        headers: { 'X-Master-Key': API_KEY }
+      });
+      if (!res.ok) throw new Error('Failed to load');
+      const data = await res.json();
+      fullData = data.record && typeof data.record === 'object' ? data.record : {};
+      if (!Array.isArray(fullData.events)) fullData.events = [];
+      if (!fullData.comments || typeof fullData.comments !== 'object') fullData.comments = {};
+      renderEvents();
+    } catch (err) {
+      console.error(err);
+      document.getElementById('eventsContainer').innerHTML =
+        '<div class="empty-state">Could not load events. Check your connection and try refreshing.</div>';
+    }
+  }
+
+  async function saveEvents() {
+    try {
+      // IMPORTANT: send the full bin (events + comments) so comments are never wiped out.
+      const res = await fetch(BASE_URL, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Master-Key': API_KEY
+        },
+        body: JSON.stringify(fullData)
+      });
+      if (!res.ok) throw new Error('Failed to save');
+      return true;
+    } catch (err) {
+      console.error(err);
+      setStatus('Could not save changes. Please try again.', true);
+      return false;
+    }
+  }
+
+  function getEventDateTime(ev) {
+    if (!ev.date) return null;
+    const timePart = ev.time ? ev.time : '00:00';
+    const d = new Date(`${ev.date}T${timePart}:00`);
+    return isNaN(d) ? null : d;
+  }
+
+  function isPastEvent(ev) {
+    const dt = getEventDateTime(ev);
+    if (!dt) return false;
+    return dt.getTime() < Date.now();
+  }
+
+  function sortedEvents() {
+    return [...fullData.events].sort((a, b) => {
+      const da = getEventDateTime(a);
+      const db = getEventDateTime(b);
+      if (!da && !db) return 0;
+      if (!da) return 1;
+      if (!db) return -1;
+      return da.getTime() - db.getTime();
+    });
+  }
+
+  function renderEvents() {
+    const container = document.getElementById('eventsContainer');
+    if (!fullData.events.length) {
+      container.innerHTML = '<div class="empty-state">No events yet. Add one above to get started!</div>';
+      return;
+    }
+
+    const ordered = sortedEvents();
+    container.innerHTML = ordered.map(ev => {
+      if (editingEventId === ev.id) {
+        return renderEditForm(ev);
+      }
+      return renderEventCard(ev);
+    }).join('');
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str || '';
+    return div.innerHTML;
+  }
+
+  function formatDate(dateStr) {
+    if (!dateStr) return '';
+    const d = new Date(dateStr + 'T00:00:00');
+    if (isNaN(d)) return dateStr;
+    return d.toLocaleDateString(undefined, { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+  }
+
+  function formatTime(timeStr) {
+    if (!timeStr) return '';
+    const [h, m] = timeStr.split(':');
+    const hour = parseInt(h, 10);
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    const displayHour = hour % 12 === 0 ? 12 : hour % 12;
+    return `${displayHour}:${m} ${ampm}`;
+  }
+
+  function renderEventCard(ev) {
+    const signups = Array.isArray(ev.signups) ? ev.signups : [];
+    const detailsText = ev.details ? escapeHtml(ev.details) : '<em>No details added.</em>';
+    const commentsUrl = buildCommentsUrl(ev);
+    const past = isPastEvent(ev);
+
+    return `
+      <div class="event-card${past ? ' past' : ''}">
+        <div class="event-header">
+          <div>
+            <div class="event-title">${escapeHtml(ev.name)}${past ? '<span class="past-label">Past</span>' : ''}</div>
+            <div class="event-meta">${formatDate(ev.date)}${ev.date && ev.time ? ' &middot; ' : ''}${formatTime(ev.time)}</div>
+          </div>
+          <div class="action-buttons">
+            <button class="btn-edit" onclick="startEdit('${ev.id}')">Edit</button>
+            <button class="btn-remove" onclick="removeEvent('${ev.id}')">Remove</button>
+            <button class="btn-comments" onclick="window.open('${commentsUrl}', '_blank')">Comments</button>
+          </div>
+        </div>
+
+        <div class="details-label">Event Details</div>
+        <div class="event-details-box">${detailsText}</div>
+
+        <div class="signup-section">
+          <div class="signup-count">Signed up (${signups.length}):</div>
+          <ul class="signup-list">
+            ${signups.length
+              ? signups.map((name, i) => `
+                <li>
+                  ${escapeHtml(name)}
+                  <button onclick="removeSignup('${ev.id}', ${i})" title="Remove">&times;</button>
+                </li>`).join('')
+              : '<li style="background:none;border:none;color:#8a988f;font-style:italic;">No one signed up yet</li>'}
+          </ul>
+          <button class="btn-signup" onclick="signUp('${ev.id}')">Sign Up</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderEditForm(ev) {
+    return `
+      <div class="event-card">
+        <div class="details-label">Editing Event</div>
+        <div class="edit-grid">
+          <div>
+            <label>Event Name</label>
+            <input type="text" id="editName-${ev.id}" value="${escapeHtml(ev.name)}">
+          </div>
+          <div>
+            <label>Date</label>
+            <input type="date" id="editDate-${ev.id}" value="${escapeHtml(ev.date || '')}">
+          </div>
+          <div>
+            <label>Time</label>
+            <input type="time" id="editTime-${ev.id}" value="${escapeHtml(ev.time || '')}">
+          </div>
+        </div>
+        <label>Event Details</label>
+        <textarea id="editDetails-${ev.id}">${escapeHtml(ev.details || '')}</textarea>
+        <div class="action-buttons" style="margin-top:10px;">
+          <button class="btn-primary" onclick="saveEdit('${ev.id}')">Save</button>
+          <button class="btn-cancel" onclick="cancelEdit()">Cancel</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function buildCommentsUrl(ev) {
+    const params = new URLSearchParams({
+      eventId: ev.id,
+      name: ev.name || '',
+      date: ev.date || '',
+      time: ev.time || '',
+      details: ev.details || ''
+    });
+    return `comments.html?${params.toString()}`;
+  }
+
+  async function addEvent() {
+    const name = document.getElementById('newEventName').value.trim();
+    const date = document.getElementById('newEventDate').value;
+    const time = document.getElementById('newEventTime').value;
+    const details = document.getElementById('newEventDetails').value.trim();
+
+    if (!name) {
+      setStatus('Please enter an event name.', true);
+      return;
+    }
+
+    const newEvent = {
+      id: generateId(),
+      name,
+      date,
+      time,
+      details,
+      signups: []
+    };
+
+    fullData.events.push(newEvent);
+    const ok = await saveEvents();
+    if (ok) {
+      setStatus('Event added!');
+      toggleAddForm(false);
+      renderEvents();
+    } else {
+      fullData.events.pop();
+    }
+  }
+
+  async function removeEvent(id) {
+    if (!confirm('Remove this event? This will also delete its comments. This cannot be undone.')) return;
+    const idx = fullData.events.findIndex(e => e.id === id);
+    if (idx === -1) return;
+    const removed = fullData.events.splice(idx, 1)[0];
+    const removedComments = fullData.comments[id];
+    delete fullData.comments[id]; // comments only get removed when the event itself is deleted
+
+    const ok = await saveEvents();
+    if (ok) {
+      setStatus('Event removed.');
+      renderEvents();
+    } else {
+      fullData.events.splice(idx, 0, removed);
+      if (removedComments) fullData.comments[id] = removedComments;
+    }
+  }
+
+  function startEdit(id) {
+    editingEventId = id;
+    renderEvents();
+  }
+
+  function cancelEdit() {
+    editingEventId = null;
+    renderEvents();
+  }
+
+  async function saveEdit(id) {
+    const ev = fullData.events.find(e => e.id === id);
+    if (!ev) return;
+
+    const name = document.getElementById(`editName-${id}`).value.trim();
+    if (!name) {
+      setStatus('Event name cannot be empty.', true);
+      return;
+    }
+
+    const prev = { ...ev };
+    ev.name = name;
+    ev.date = document.getElementById(`editDate-${id}`).value;
+    ev.time = document.getElementById(`editTime-${id}`).value;
+    ev.details = document.getElementById(`editDetails-${id}`).value.trim();
+
+    const ok = await saveEvents();
+    if (ok) {
+      editingEventId = null;
+      setStatus('Event updated.');
+      renderEvents();
+    } else {
+      Object.assign(ev, prev);
+    }
+  }
+
+  async function signUp(id) {
+    const name = (window.prompt('Enter your name to sign up:') || '').trim();
+    if (!name) return;
+
+    const ev = fullData.events.find(e => e.id === id);
+    if (!ev) return;
+    if (!Array.isArray(ev.signups)) ev.signups = [];
+    ev.signups.push(name);
+
+    const ok = await saveEvents();
+    if (ok) {
+      setStatus(`${name} signed up!`);
+      renderEvents();
+    } else {
+      ev.signups.pop();
+    }
+  }
+
+  async function removeSignup(id, index) {
+    const ev = fullData.events.find(e => e.id === id);
+    if (!ev || !Array.isArray(ev.signups)) return;
+    const removed = ev.signups.splice(index, 1)[0];
+    const ok = await saveEvents();
+    if (ok) {
+      setStatus('Removed from sign up list.');
+      renderEvents();
+    } else {
+      ev.signups.splice(index, 0, removed);
+    }
+  }
+
+  loadEvents();
+</script>
+
+</body>
+</html>
